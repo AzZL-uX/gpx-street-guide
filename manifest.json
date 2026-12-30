@@ -1,0 +1,1 @@
+{"manifest_version":3,"name":"GPX Street Guide","version":"1.2.0","description":"Maju dan mundur di Google Street View mengikuti rute GPX atau FIT.","minimum_chrome_version":"116","permissions":["sidePanel","storage","unlimitedStorage"],"background":{"service_worker":"bg.js"},"action":{"default_title":"Buka GPX Street Guide"},"side_panel":{"default_path":"panel.html"}}

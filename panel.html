@@ -1,0 +1,30 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>GPX Street Guide</title><style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;padding:12px;background:#f5f6f2;color:#18211c;font:14px/1.45 system-ui,sans-serif}
+button,select,input{font:inherit;color:inherit;background:#fff;border:1px solid #b9c3bb;border-radius:8px;min-height:38px;padding:0 10px}
+button{cursor:pointer}:focus-visible{outline:2px solid #1a62c9;outline-offset:2px}
+input{width:100%}#file{padding:7px}.row{display:flex;gap:8px;margin-top:8px}.row>*{flex:1;min-width:0}
+dl{font-size:13px}.main{background:#c93f10;color:#fff;border-color:#c93f10;font-weight:700;font-size:1.05rem;min-height:52px}
+canvas{display:block;width:100%;background:#fff;border:1px solid #dbe0da;border-radius:8px;margin-top:10px}
+#prof{height:120px;cursor:crosshair;touch-action:none}#map{height:240px;cursor:grab;touch-action:none}#zoom button{padding:0 4px}
+details{border:1px solid #dbe0da;border-radius:8px;margin-top:6px;padding:0 8px}details details{border:0;border-left:2px solid #b9c3bb;border-radius:0;margin:0 0 4px 4px}summary{cursor:pointer;padding:8px 0;font-weight:700}details details summary{font-weight:400;padding:5px 0}details .now>summary{color:#c93f10;font-weight:700}.leaf{padding:0 0 6px 12px}label.ck{display:flex;gap:8px;align-items:center;font-weight:400}.ck input{width:18px;min-height:18px;margin:0}
+#km{font-size:1.5rem;font-weight:700;font-variant-numeric:tabular-nums;margin-top:10px}
+#turn{background:#18211c;color:#fff;border-radius:8px;padding:8px 10px;margin-top:8px;font-weight:600}
+dl{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:10px 0 0}dt{color:#5c6a61;font-size:12px}dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums}
+label{display:block;margin-top:10px;font-weight:600}h2{font-size:1rem;margin:14px 0 4px}
+.leaf button{display:block;width:100%;text-align:left;margin-top:4px}p{margin:6px 0;color:#5c6a61}#msg{color:#a82a00}
+@media(prefers-color-scheme:dark){body{background:#121714;color:#e8eeea}button:not(.main),select,input,canvas{background:#1c2420;border-color:#3a463f}dt,p{color:#9fada4}details,details details{border-color:#3a463f}details .now>summary{color:#ff8a5c}#turn{background:#e8eeea;color:#18211c}#msg{color:#ff9d80}}
+</style></head><body>
+<label for="file" style="margin-top:0">File rute (GPX atau FIT)</label><input id="file" type="file" accept=".gpx,.fit"><p id="msg" role="alert"></p>
+<div id="app" hidden>
+<div id="km"></div><div id="turn"></div>
+<div class="row"><button id="back" class="main">◀ Mundur</button><button id="fwd" class="main">Maju ▶</button></div>
+<div class="row"><select id="step" aria-label="Jarak langkah"><option value="10">10 m</option><option value="25">25 m</option><option value="50">50 m</option><option value="100">100 m</option><option value="250">250 m</option><option value="500">500 m</option><option value="1000">1 km</option><option value="5000">5 km</option></select><button id="nturn">Ke belokan berikut</button></div>
+<canvas id="prof" aria-label="Profil elevasi"></canvas>
+<dl><div><dt>Elevasi</dt><dd id="d1"></dd></div><div><dt>Kemiringan</dt><dd id="d2"></dd></div><div><dt>Arah</dt><dd id="d3"></dd></div><div><dt>Sisa jarak</dt><dd id="d4"></dd></div><div><dt>Sisa tanjakan</dt><dd id="d5"></dd></div><div><dt>Waktu tempuh</dt><dd id="d6"></dd></div><div><dt>Total naik</dt><dd id="d7"></dd></div><div><dt>Total turun</dt><dd id="d8"></dd></div><div><dt>Sisa turunan</dt><dd id="d9"></dd></div></dl>
+<canvas id="map" aria-label="Peta rute"></canvas>
+<div class="row" id="zoom" style="margin-top:4px"><button id="zout" aria-label="Zoom out">−</button><button id="zin" aria-label="Zoom in">+</button><button id="zpos">Posisi</button><button id="zall">Semua</button></div>
+<label class="ck"><input type="checkbox" id="split" checked>Tampilkan peta Google di bawah Street View</label>
+<label for="spd">Kecepatan rata-rata (km/jam)</label><input id="spd" type="number" min="1" step="0.5">
+<h2>Tanjakan dan turunan</h2><div class="row"><button id="topen">Buka semua</button><button id="tclose">Tutup semua</button></div><div id="tree"></div></div>
+<script src="panel.js"></script></body></html>
