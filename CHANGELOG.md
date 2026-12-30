@@ -3,6 +3,17 @@
 Catatan perubahan GPX Street Guide, dari build pertama. Urutan: terbaru di atas.
 Tahap prototipe tidak punya nomor versi dan tidak tersimpan di riwayat git.
 
+## 1.2.2 (30 Desember 2026)
+
+Perbaikan bug:
+
+- Tidak muncul error lagi saat menekan tombol ketika mengganti ke rute yang lebih pendek.
+- Grup terakhir di daftar tanjakan dan turunan kini tertulis "finis", bukan rentang kosong seperti "km 1500–1500".
+- Kecepatan negatif tidak lagi menghasilkan waktu tempuh minus.
+- File FIT yang rusak kini selalu menampilkan pesan yang jelas.
+
+Pengujian: 5.000 rute acak, 20.000 file FIT rusak, dan 1.223 belokan pada rute 1.500 km (arah kiri/kanan cocok dengan hitungan terpisah).
+
 ## Dokumentasi (30 Desember 2026)
 
 - Menambahkan **Petunjuk Instalasi.pdf** bergambar, termasuk cara mengatasi salah pilih folder.

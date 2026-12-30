@@ -10,7 +10,8 @@ function parse(t){const x=new DOMParser().parseFromString(t,'application/xml');i
     if(Math.abs(a)<=90&&Math.abs(o)<=180&&!(l&&l[0]===a&&l[1]===o))r.push([a,o,isFinite(h)?h:null])}if(r.length>1)return r}
   throw Error('GPX ini tidak berisi track atau route.')}
 // File FIT (Garmin, Wahoo, Coros, dll.): ambil posisi dan elevasi dari pesan "record" (nomor 20)
-function parseFit(buf){const v=new DataView(buf),r=[],N=buf.byteLength,bad=()=>Error('File ini bukan FIT yang valid.');let base=0;
+function parseFit(buf){try{return readFit(buf)}catch(e){throw e instanceof RangeError?Error('File ini bukan FIT yang valid.'):e}}
+function readFit(buf){const v=new DataView(buf),r=[],N=buf.byteLength,bad=()=>Error('File ini bukan FIT yang valid.');let base=0;
   while(base+12<=N){const hs=v.getUint8(base);if(hs<12||v.getUint32(base+8)!==0x2E464954){if(base)break;throw bad()}
     const end=Math.min(N,base+hs+v.getUint32(base+4,true)),defs=[];let o=base+hs;
     while(o<end){const h=v.getUint8(o++);
@@ -70,7 +71,7 @@ function info(){$('km').textContent='km '+(at/1000).toFixed(2);const t=next(),v=
   $('nturn').disabled=!t;const a=Math.max(0,at-50),b=clamp(at+50),g=E?(ele(b)-ele(a))/(b-a)*100:0;
   $('d1').textContent=E?Math.round(ele(at))+' m':'–';$('d2').textContent=E?(g>0?'+':'')+g.toFixed(1)+'%':'–';$('d3').textContent=DIR[Math.round(h/45)%8]+' '+Math.round(h)+'°';
   $('d4').textContent=fmt(T()-at);$('d5').textContent=E?met(U[U.length-1]-lerp(at,i=>U[i])):'–';
-  const m=Math.round(at/1000/(+$('spd').value||10)*60);$('d6').textContent=Math.floor(m/60)+'j '+m%60+'m';
+  const m=Math.round(at/1000/(+$('spd').value>0?+$('spd').value:10)*60);$('d6').textContent=Math.floor(m/60)+'j '+m%60+'m';
   const L=a=>a[a.length-1];$('d7').textContent=E?met(L(U)):'–';$('d8').textContent=E?met(L(D)):'–';$('d9').textContent=E?met(L(D)-lerp(at,i=>D[i])):'–';
   document.querySelectorAll('#tree [data-a]').forEach(e=>e.classList.toggle('now',at>=+e.dataset.a&&at<+e.dataset.b));draw()}
 async function open(){const h=Math.round(heading(at)),p=pos(at).map(v=>v.toFixed(6)).join(','),url=$('split').checked?
@@ -85,11 +86,11 @@ function tree(){const box=$('tree');box.textContent='';if(!E){box.textContent='P
   for(const[nm,verb,list,A]of[['Tanjakan','naik',climbs,U],['Turunan','turun',drops,D]]){
     const top=node(nm+': total '+verb+' '+met(A[A.length-1])+' ('+list.length+' ruas)',box);
     for(let a=0;a<T();a+=G){const b=Math.min(T(),a+G),L=list.filter(c=>c.a>=a&&c.a<a+G),
-      g=node('km '+Math.round(a/1000)+'–'+Math.round(b/1000)+': '+verb+' '+met(lerp(b,i=>A[i])-lerp(a,i=>A[i]))+' ('+L.length+' ruas)',top);g.dataset.a=a;g.dataset.b=a+G;
+      g=node('km '+Math.round(a/1000)+'–'+(b<T()?Math.round(b/1000):'finis')+': '+verb+' '+met(lerp(b,i=>A[i])-lerp(a,i=>A[i]))+' ('+L.length+' ruas)',top);g.dataset.a=a;g.dataset.b=a+G;
       const leaf=document.createElement('div');leaf.className='leaf';g.append(leaf);if(!L.length)leaf.textContent='Tidak ada ruas '+nm.toLowerCase()+' yang berarti.';
       for(const c of L){const t=document.createElement('button');t.textContent='km '+(c.a/1000).toFixed(1)+': '+fmt(c.l)+', '+verb+' '+met(c.g)+', rata-rata '+(c.g/c.l*100).toFixed(1)+'%';t.onclick=()=>go(c.a);leaf.append(t)}}}}
 function start(){prepare();bounds();z=1;ctr=null;$('app').hidden=false;tree();info()}
-$('file').onchange=async()=>{const f=$('file').files[0];if(!f)return;$('msg').textContent='';try{P=await load(f);name=f.name;await chrome.storage.local.set({P,name});start();go(0)}catch(e){$('msg').textContent=e.message}};
+$('file').onchange=async()=>{const f=$('file').files[0];if(!f)return;$('msg').textContent='';try{const R=await load(f);P=R;name=f.name;at=0;start();go(0);await chrome.storage.local.set({P,name})}catch(e){$('msg').textContent=e.message}};
 $('fwd').onclick=()=>go(at+ +$('step').value);$('back').onclick=()=>go(at-$('step').value);$('nturn').onclick=()=>{const t=next();if(t)go(t.d)};
 addEventListener('keydown',e=>{const s={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key];if(s&&P.length&&!/INPUT|SELECT/.test(e.target.tagName)){e.preventDefault();go(at+s*$('step').value)}});
 let drag=false;const mv=e=>{at=clamp((e.offsetX-6)/($('prof').clientWidth-12)*T());info()};
@@ -104,4 +105,4 @@ const all=o=>document.querySelectorAll('#tree details').forEach(d=>d.open=o);$('
 $('split').onchange=()=>{chrome.storage.local.set({split:$('split').checked});go(at)};
 addEventListener('resize',()=>P.length&&draw());
 (async()=>{const s=await chrome.storage.local.get(['P','name','at','step','spd','split']);tab=(await chrome.storage.session.get('tab')).tab??null;$('step').value=s.step||'50';$('spd').value=s.spd||'20';$('split').checked=s.split!==false;
-  if(s.P?.length>1){P=s.P;name=s.name;at=s.at||0;$('msg').textContent='';start();at=clamp(at);info()}})();
+  if(!P.length&&s.P?.length>1){P=s.P;name=s.name;at=s.at||0;$('msg').textContent='';start();at=clamp(at);info()}})();
