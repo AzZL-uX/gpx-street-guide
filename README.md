@@ -21,6 +21,8 @@ Extension Chrome untuk **preview rute lari dan sepeda di Google Street View**. B
 
 ## Cara pasang
 
+Panduan lengkap bergambar: [Petunjuk Instalasi.pdf](Petunjuk%20Instalasi.pdf)
+
 1. Di halaman GitHub ini, klik tombol hijau **Code → Download ZIP**.
 2. Ekstrak ZIP ke folder yang tidak akan dihapus atau dipindah, misalnya `D:\gpx-street-guide`.
 3. Buka `chrome://extensions` di Chrome.
